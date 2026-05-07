@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World-Class Todo App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>📋 TaskMaster</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-view="all-tasks">📝 All Tasks</button>
+        <button class="nav-btn" data-view="today">📅 Today</button>
+        <button class="nav-btn" data-view="urgent">🔥 Urgent</button>
+        <button class="nav-btn" data-view="archived">📦 Archived</button>
+        <button class="nav-btn" data-view="settings">⚙️ Settings</button>
+      </nav>
+      <div class="theme-toggle">
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle">
+          <span class="slider"></span>
+        </label>
+        <span>Dark Mode</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="header-right">
+          <button class="btn-icon" onclick="toggleAddTaskModal()" title="Add new task">➕</button>
+          <button class="btn-icon" onclick="exportTasks()" title="Export tasks">📥</button>
+          <input type="file" id="importFile" style="display: none" accept=".json" onchange="importTasks()">
+          <button class="btn-icon" onclick="document.getElementById('importFile').click()" title="Import tasks">📤</button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <div class="views-container">
+        <!-- Dashboard View -->
+        <section id="dashboard-view" class="view active">
+          <div class="analytics-grid">
+            <div class="card stat-card">
+              <span class="stat-icon">📊</span>
+              <div class="stat-content">
+                <span class="stat-label">Total Tasks</span>
+                <span class="stat-value" id="statTotal">0</span>
+              </div>
+            </div>
+            <div class="card stat-card">
+              <span class="stat-icon">✅</span>
+              <div class="stat-content">
+                <span class="stat-label">Completed</span>
+                <span class="stat-value" id="statCompleted">0</span>
+              </div>
+            </div>
+            <div class="card stat-card">
+              <span class="stat-icon">⏳</span>
+              <div class="stat-content">
+                <span class="stat-label">Pending</span>
+                <span class="stat-value" id="statPending">0</span>
+              </div>
+            </div>
+            <div class="card stat-card">
+              <span class="stat-icon">🔥</span>
+              <div class="stat-content">
+                <span class="stat-label">Overdue</span>
+                <span class="stat-value" id="statOverdue">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="analytics-row">
+            <div class="card chart-card">
+              <h3>Priority Distribution</h3>
+              <div class="mini-chart" id="priorityChart"></div>
+            </div>
+            <div class="card chart-card">
+              <h3>Category Breakdown</h3>
+              <div class="mini-chart" id="categoryChart"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Today's Progress</h3>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">0% Complete</p>
+          </div>
+        </section>
+
+        <!-- All Tasks View -->
+        <section id="all-tasks-view" class="view">
+          <div class="view-controls">
+            <input 
+              type="text" 
+              id="searchInput" 
+              placeholder="🔍 Search tasks..." 
+              class="search-box"
+            >
+            <select id="filterCategory" class="filter-select">
+              <option value="">All Categories</option>
+            </select>
+            <select id="filterPriority" class="filter-select">
+              <option value="">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="tasks-container" id="tasksContainer"></div>
+        </section>
+
+        <!-- Today View -->
+        <section id="today-view" class="view">
+          <div class="today-container" id="todayContainer"></div>
+        </section>
+
+        <!-- Urgent View -->
+        <section id="urgent-view" class="view">
+          <div class="urgent-container" id="urgentContainer"></div>
+        </section>
+
+        <!-- Archived View -->
+        <section id="archived-view" class="view">
+          <div class="archived-container" id="archivedContainer"></div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="settings-view" class="view">
+          <div class="settings-container">
+            <div class="card">
+              <h3>App Settings</h3>
+              <div class="setting-item">
+                <label>
+                  <input type="checkbox" id="notificationsEnabled" checked> Enable Notifications
+                </label>
+              </div>
+              <div class="setting-item">
+                <label>
+                  <input type="checkbox" id="soundEnabled" checked> Enable Sound
+                </label>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Data Management</h3>
+              <button class="btn btn-primary" onclick="exportTasks()">📥 Export All Tasks</button>
+              <button class="btn btn-warning" onclick="clearAllData()">🗑️ Clear All Data</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div id="taskModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="toggleAddTaskModal()">&times;</span>
+      <h2>Create New Task</h2>
+      <form id="taskForm" onsubmit="addTask(event)">
+        <input 
+          type="text" 
+          id="taskTitle" 
+          placeholder="Task title *" 
+          required 
+          class="form-input"
+        >
+        <textarea 
+          id="taskDescription" 
+          placeholder="Description (optional)" 
+          class="form-input"
+        ></textarea>
+        
+        <div class="form-row">
+          <select id="taskPriority" class="form-input">
+            <option value="low">Low Priority</option>
+            <option value="medium" selected>Medium Priority</option>
+            <option value="high">High Priority</option>
+          </select>
+          <input 
+            type="date" 
+            id="taskDueDate" 
+            class="form-input"
+          >
+        </div>
+
+        <div class="form-row">
+          <select id="taskCategory" class="form-input">
+            <option value="General">General</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Health">Health</option>
+          </select>
+          <select id="taskRecurring" class="form-input">
+            <option value="none">No Repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+
+        <input 
+          type="text" 
+          id="taskTags" 
+          placeholder="Tags (comma separated)" 
+          class="form-input"
+        >
+
+        <button type="submit" class="btn btn-primary">✨ Create Task</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Timer Modal -->
+  <div id="timerModal" class="modal">
+    <div class="modal-content timer-modal">
+      <span class="close" onclick="closeTimerModal()">&times;</span>
+      <h2>⏱️ Pomodoro Timer</h2>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-buttons">
+        <button class="btn btn-primary" onclick="startTimer()">Start</button>
+        <button class="btn btn-warning" onclick="pauseTimer()">Pause</button>
+        <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+      </div>
+      <div class="timer-presets">
+        <button onclick="setTimerDuration(5)">5 min</button>
+        <button onclick="setTimerDuration(15)">15 min</button>
+        <button onclick="setTimerDuration(25)">25 min</button>
+        <button onclick="setTimerDuration(45)">45 min</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Details Modal -->
+  <div id="taskDetailsModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeTaskDetailsModal()">&times;</span>
+      <div id="taskDetailsContent"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
